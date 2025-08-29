@@ -26,6 +26,13 @@ const getLoginTokenSearchParam = () => {
   return loginToken ?? undefined;
 };
 
+const getJwtTokenSearchParam = () => {
+  const params = new URLSearchParams(window.location.search);
+  const jwtToken = params.get('jwtToken');
+  console.log('JWT token from search params:', jwtToken);
+  return jwtToken ?? undefined;
+};
+
 function Silly() {
   console.log('Silly function called');
   return true;
@@ -52,6 +59,7 @@ export function Login() {
   const loginSearchParams = useLoginSearchParams(searchParams);
   const ssoRedirectUrl = usePathWithOrigin(getLoginPath(server));
   const loginTokenForHashRouter = getLoginTokenSearchParam();
+  const jwtTokenForHashRouter = getJwtTokenSearchParam();
   const absoluteLoginPath = usePathWithOrigin(getLoginPath(server));
 
   if (hashRouter?.enabled && loginTokenForHashRouter) {
@@ -62,7 +70,13 @@ export function Login() {
     );
   }
 
-
+  if (hashRouter?.enabled && jwtTokenForHashRouter) {
+    window.location.replace(
+      withSearchParam(absoluteLoginPath, {
+        jwtToken: jwtTokenForHashRouter,
+      })
+    );
+  }
 
   const parsedFlows = useParsedLoginFlows(loginFlows.flows);
   console.log(parsedFlows);
