@@ -8,6 +8,7 @@ import { useParsedLoginFlows } from '../../../hooks/useParsedLoginFlows';
 import { PasswordLoginForm } from './PasswordLoginForm';
 import { SSOLogin } from '../SSOLogin';
 import { TokenLogin } from './TokenLogin';
+import { JWTLogin } from './JWTLogin';
 import { OrDivider } from '../OrDivider';
 import { getLoginPath, getRegisterPath, withSearchParam } from '../../pathUtils';
 import { usePathWithOrigin } from '../../../hooks/usePathWithOrigin';
@@ -21,15 +22,23 @@ const getLoginTokenSearchParam = () => {
   // is provided by external entity. example: SSO login
   const parmas = new URLSearchParams(window.location.search);
   const loginToken = parmas.get('loginToken');
+  console.log('Login token from search params:', loginToken);
   return loginToken ?? undefined;
 };
 
+function Silly() {
+  console.log('Silly function called');
+  return true;
+}
+
+// p3e func in shyftoff js
 const useLoginSearchParams = (searchParams: URLSearchParams): LoginPathSearchParams =>
   useMemo(
     () => ({
       username: searchParams.get('username') ?? undefined,
       email: searchParams.get('email') ?? undefined,
       loginToken: searchParams.get('loginToken') ?? undefined,
+      jwtToken: searchParams.get('jwtToken') ?? undefined,
     }),
     [searchParams]
   );
@@ -38,6 +47,7 @@ export function Login() {
   const server = useAuthServer();
   const { hashRouter } = useClientConfig();
   const { loginFlows } = useAuthFlows();
+  console.log(loginFlows);
   const [searchParams] = useSearchParams();
   const loginSearchParams = useLoginSearchParams(searchParams);
   const ssoRedirectUrl = usePathWithOrigin(getLoginPath(server));
@@ -52,7 +62,11 @@ export function Login() {
     );
   }
 
+
+
   const parsedFlows = useParsedLoginFlows(loginFlows.flows);
+  console.log(parsedFlows);
+  console.log('Login search params:', loginSearchParams);
 
   return (
     <Box direction="Column" gap="500">
@@ -61,6 +75,9 @@ export function Login() {
       </Text>
       {parsedFlows.token && loginSearchParams.loginToken && (
         <TokenLogin token={loginSearchParams.loginToken} />
+      )}
+      {parsedFlows.jwt && loginSearchParams.jwtToken && Silly() && (
+        <JWTLogin token={loginSearchParams.jwtToken} />
       )}
       {parsedFlows.password && (
         <>

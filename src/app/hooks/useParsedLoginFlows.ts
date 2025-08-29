@@ -12,11 +12,16 @@ export const getTokenFlow = (loginFlows: LoginFlow[]): LoginFlow | undefined =>
   loginFlows.find((flow) => flow.type === 'm.login.token') as ILoginFlow & {
     type: 'm.login.token';
   };
+export const getJWTFlow = (loginFlows: LoginFlow[]): LoginFlow | undefined =>
+  loginFlows.find((flow) => flow.type === 'org.matrix.login.jwt') as ILoginFlow & {
+    type: 'org.matrix.login.jwt';
+  };
 
 export type ParsedLoginFlows = {
   password?: LoginFlow;
   token?: LoginFlow;
   sso?: ISSOFlow;
+  jwt?: LoginFlow;
 };
 export const useParsedLoginFlows = (loginFlows: LoginFlow[]) => {
   const parsedFlow: ParsedLoginFlows = useMemo<ParsedLoginFlows>(
@@ -24,6 +29,7 @@ export const useParsedLoginFlows = (loginFlows: LoginFlow[]) => {
       password: getPasswordFlow(loginFlows),
       token: getTokenFlow(loginFlows),
       sso: getSSOFlow(loginFlows),
+      jwt: getJWTFlow(loginFlows),
     }),
     [loginFlows]
   );
